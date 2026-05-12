@@ -8,21 +8,44 @@ import {
   Body,
   Param,
   NotFoundException,
+  Session,
+  BadRequestException,
 } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dtos/update-user.dto';
 import { Serialize } from '../interceptors/serialize.interceptor';
 import { UserDto } from './dtos/user.dto';
+import { AuthService } from './auth.service';
 
 @Controller('auth')
 @Serialize(UserDto)
 export class UsersController {
-  constructor(private userService: UsersService) {}
+  constructor(
+    private userService: UsersService,
+    private authService: AuthService,
+  ) {}
 
   @Post('signup')
-  signup(@Body() body: CreateUserDto) {
-    return this.userService.create(body.email, body.password);
+  async signup(@Body() body: CreateUserDto, @Session() session: any) {
+    try {
+      const user = await this.authService.signup(body.email, body.password);
+      session.userId = user.id;
+      return user;
+    } catch (error) {
+      throw new BadRequestException('Invalid email or password');
+    }
+  }
+
+  @Post('signin')
+  async signin(@Body() body: CreateUserDto, @Session() session: any) {
+    try {
+      const user = await this.authService.signin(body.email, body.password);
+      session.userId = user.id;
+      return user;
+    } catch (error) {
+      throw new BadRequestException('Invalid email or password');
+    }
   }
 
   @Get('/:id')
