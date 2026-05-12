@@ -17,6 +17,8 @@ import { UpdateUserDto } from './dtos/update-user.dto';
 import { Serialize } from '../interceptors/serialize.interceptor';
 import { UserDto } from './dtos/user.dto';
 import { AuthService } from './auth.service';
+import { CurrentUser } from './decorators/current-user.decorator';
+import { User } from './user.entity';
 
 @Controller('auth')
 @Serialize(UserDto)
@@ -27,18 +29,11 @@ export class UsersController {
   ) {}
 
   @Get('/whoami')
-  async whoAmI(@Session() session: any) {
-    if (!session.userId) {
-      throw new BadRequestException('Not signed in');
-    }
-    const user = await this.userService.findOne(session.userId);
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    return user;
+  whoAmI(@CurrentUser() currentUser: User) {
+    return currentUser;
   }
 
-  @Post('signup')
+  @Post('/signup')
   async signup(@Body() body: CreateUserDto, @Session() session: any) {
     try {
       const user = await this.authService.signup(body.email, body.password);
@@ -49,7 +44,7 @@ export class UsersController {
     }
   }
 
-  @Post('signin')
+  @Post('/signin')
   async signin(@Body() body: CreateUserDto, @Session() session: any) {
     try {
       const user = await this.authService.signin(body.email, body.password);
@@ -58,6 +53,11 @@ export class UsersController {
     } catch (error) {
       throw new BadRequestException('Invalid email or password');
     }
+  }
+
+  @Post('/signout')
+  signout(@Session() session: any) {
+    session.userId = null;
   }
 
   @Get('/:id')
