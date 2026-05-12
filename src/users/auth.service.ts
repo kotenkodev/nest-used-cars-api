@@ -14,7 +14,6 @@ export class AuthService {
     if (users.length) {
       throw new Error('Email in use');
     }
-
     const salt = randomBytes(8).toString('hex');
     const hash = (await scrypt(password, salt, 32)) as Buffer;
     const hashedPassword = salt + '.' + hash.toString('hex');
