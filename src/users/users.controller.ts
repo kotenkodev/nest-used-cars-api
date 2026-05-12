@@ -26,6 +26,18 @@ export class UsersController {
     private authService: AuthService,
   ) {}
 
+  @Get('/whoami')
+  async whoAmI(@Session() session: any) {
+    if (!session.userId) {
+      throw new BadRequestException('Not signed in');
+    }
+    const user = await this.userService.findOne(session.userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
+  }
+
   @Post('signup')
   async signup(@Body() body: CreateUserDto, @Session() session: any) {
     try {
