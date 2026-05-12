@@ -27,6 +27,25 @@ describe('Authentication System (e2e)', () => {
       });
   });
 
+  it('signup as a new user then get currently logged in user', async () => {
+    const email = 'testtest@test.com';
+
+    const res = await request(app.getHttpServer())
+      .post('/auth/signup')
+      .send({ email, password: 'password' })
+      .expect(201);
+
+    const cookie = res.get('Set-Cookie');
+
+    await request(app.getHttpServer())
+      .get('/auth/whoami')
+      .set('Cookie', cookie)
+      .expect(200)
+      .expect((res) => {
+        expect(res.body.email).toEqual(email);
+      });
+  });
+
   afterEach(async () => {
     await app.close();
   });
