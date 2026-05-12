@@ -11,9 +11,9 @@ const scrypt = promisify(_scrypt);
 describe('AuthService', () => {
   let service: AuthService = null;
   let fakeUsersService: Partial<UsersService>;
-  const users: User[] = [];
 
   beforeEach(async () => {
+    const users: User[] = [];
     fakeUsersService = {
       findAll: (email: string) =>
         Promise.resolve(users.filter((u) => u.email === email)),
@@ -72,6 +72,7 @@ describe('AuthService', () => {
       Promise.resolve([
         { email: 'asdf@asdf.com', password: 'laskdjf' } as User,
       ]);
+
     await expect(
       service.signin('laskdjf@alskdfj.com', 'passowrd'),
     ).rejects.toThrow(BadRequestException);
@@ -82,5 +83,12 @@ describe('AuthService', () => {
     const user = await service.signin('test@test.com', 'mypass');
 
     expect(user).toBeDefined();
+  });
+
+  it('throws an error if user signs up with email that is already in use', async () => {
+    await service.signup('test1@test.com', 'mypass');
+    await expect(service.signup('test1@test.com', 'mypass')).rejects.toThrow(
+      'Email in use',
+    );
   });
 });
