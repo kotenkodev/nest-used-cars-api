@@ -11,8 +11,12 @@ import {
 } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { UsersService } from './users.service';
+import { UpdateUserDto } from './dtos/update-user.dto';
+import { Serialize } from '../interceptors/serialize.interceptor';
+import { UserDto } from './dtos/user.dto';
 
 @Controller('auth')
+@Serialize(UserDto)
 export class UsersController {
   constructor(private userService: UsersService) {}
 
@@ -36,7 +40,7 @@ export class UsersController {
   }
 
   @Patch('/:id')
-  async updateUser(@Param('id') id: number, @Body() body: any) {
+  async updateUser(@Param('id') id: number, @Body() body: UpdateUserDto) {
     const user = await this.userService.findOne(id);
     if (!user) {
       throw new NotFoundException('User not found');
