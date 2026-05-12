@@ -6,31 +6,50 @@ import {
   Delete,
   Query,
   Body,
+  Param,
+  NotFoundException,
 } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto';
+import { UsersService } from './users.service';
 
 @Controller('auth')
 export class UsersController {
+  constructor(private userService: UsersService) {}
+
   @Post('signup')
   signup(@Body() body: CreateUserDto) {
-    return `Signup endpoint with email: ${body.email} and password: ${body.password}`;
+    return this.userService.create(body.email, body.password);
   }
 
   @Get('/:id')
-  getUser() {
-    return 'Get user endpoint';
+  async getUser(@Param('id') id: number) {
+    const user = await this.userService.findOne(id);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return user;
   }
 
   @Get()
   getUsers(@Query('email') email: string) {
-    return `Get users endpoint with email: ${email}`;
+    return this.userService.findAll(email);
   }
 
   @Patch('/:id')
-  updateUser(@Body() body: any) {
-    return 'Update user endpoint';
+  async updateUser(@Param('id') id: number, @Body() body: any) {
+    const user = await this.userService.findOne(id);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return this.userService.update(id, body);
   }
 
   @Delete('/:id')
-  deleteUser() {}
+  async deleteUser(@Param('id') id: number) {
+    const user = await this.userService.findOne(id);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    return this.userService.remove(id);
+  }
 }
