@@ -14,14 +14,15 @@ const cookiesSession = require('cookie-session');
       envFilePath: `.env.${process.env.NODE_ENV}`,
     }),
     TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
-        type: 'sqlite',
-        database: configService.get<string>('DB_NAME'),
-        autoLoadEntities: true,
-        synchronize: true,
-      }),
       inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        return {
+          type: 'sqlite',
+          database: config.get<string>('DB_NAME'),
+          entities: [__dirname + '/**/*.entity{.ts,.js}'],
+          synchronize: true,
+        };
+      },
     }),
     UsersModule,
     ReportsModule,
@@ -38,7 +39,11 @@ const cookiesSession = require('cookie-session');
   ],
 })
 export class AppModule {
+  constructor(private configService: ConfigService) {}
+
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(cookiesSession({ keys: ['g3345kj353jg3'] })).forRoutes('*');
+    consumer
+      .apply(cookiesSession({ keys: [this.configService.get('COOKIE_KEY')] }))
+      .forRoutes('*');
   }
 }
